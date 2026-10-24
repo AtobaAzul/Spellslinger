@@ -120,7 +120,8 @@ public class Spellslinger {
     public void onEntityHurtPre(LivingDamageEvent.Pre event) {
         LivingEntity entity = event.getEntity();
         Entity directEntity = event.getSource().getDirectEntity();
-        LivingEntity shooter = (LivingEntity) event.getSource().getEntity();
+
+        if (!(event.getSource().getEntity() instanceof LivingEntity shooter)) return;
 
         if (directEntity instanceof Bullet bullet) {
             CuriosApi.getCuriosInventory(shooter).ifPresent(curiosInventory -> {
@@ -183,11 +184,11 @@ public class Spellslinger {
 
 
     private boolean isCurioEquipped(Player player, Item targetItem) {
-        Optional<ICuriosItemHandler> curiosInventory = CuriosApi.getCuriosInventory(player);
-        return curiosInventory.map(iCuriosItemHandler -> iCuriosItemHandler.findCurios(targetItem).stream().anyMatch(slotResult -> {
-            ItemStack stack = slotResult.stack();
-            return !stack.isEmpty();
-        })).orElse(false);
+            Optional<ICuriosItemHandler> curiosInventory = CuriosApi.getCuriosInventory(player);
+            return curiosInventory.map(iCuriosItemHandler -> iCuriosItemHandler.findCurios(targetItem).stream().anyMatch(slotResult -> {
+                ItemStack stack = slotResult.stack();
+                return !stack.isEmpty();
+            })).orElse(false);
     }
 
     @SubscribeEvent
